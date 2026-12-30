@@ -19,7 +19,7 @@ ADMIN_PASS=... npm start        # http://localhost:3000
 | Google (Gmail) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
 | Microsoft (Outlook, Hotmail, Live) | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` |
 | Apple | `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (το περιεχόμενο του .p8, με `\n` στις αλλαγές γραμμής) |
-| Σύνδεσμος στο email (για Yahoo, εταιρικά κ.λπ.) | `SMTP_USER` + `SMTP_PASS` (Gmail app password) ή `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` |
+| Σύνδεσμος στο email (για Yahoo, εταιρικά κ.λπ.) | `SMTP_USER` + `SMTP_PASS` (Gmail app password, θύρα 465) ή, για οποιαδήποτε υπηρεσία: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` |
 
 Ό,τι δεν έχει ρυθμιστεί δεν εμφανίζεται στην οθόνη σύνδεσης. Χωρίς καμία ρύθμιση δεν μπορεί να συνδεθεί κανείς.
 
@@ -37,6 +37,12 @@ ADMIN_PASS=... npm start        # http://localhost:3000
 **Microsoft:** Microsoft Entra admin center (portal.azure.com) → App registrations → New registration → Supported account types: *"Accounts in any organizational directory and personal Microsoft accounts"* → Redirect URI (Web) όπως πάνω. Μετά Certificates & secrets → New client secret (αντιγράφεις το *Value*). `MS_CLIENT_ID` = Application (client) ID. Γίνονται δεκτοί μόνο προσωπικοί λογαριασμοί Microsoft (Outlook/Hotmail/Live), γιατί οι λογαριασμοί εργασίας/σχολής μπορούν να δηλώσουν οποιοδήποτε email χωρίς επαλήθευση. Με `MS_ALLOW_WORK=1` γίνονται δεκτοί και αυτοί.
 
 **Apple:** Χρειάζεται πληρωμένο λογαριασμό Apple Developer (99 $/έτος). Certificates, Identifiers & Profiles → Identifiers → App ID (με Sign in with Apple) → Services ID (αυτό είναι το `APPLE_CLIENT_ID`) → Configure: domain `exam.medserbiaconsultings.gr` και return URL όπως πάνω. Keys → νέο key με Sign in with Apple → κατεβάζεις το `.p8` (`APPLE_PRIVATE_KEY`), το Key ID (`APPLE_KEY_ID`), και το Team ID (πάνω δεξιά, `APPLE_TEAM_ID`).
+
+### Αποστολή email στο Render
+- Το **δωρεάν** πλάνο του Render μπλοκάρει την έξοδο SMTP στις θύρες 25, 465 και 587 (και δεν έχει IPv6), οπότε το Gmail δεν δουλεύει εκεί. Σε πληρωμένο πλάνο δουλεύει κανονικά.
+- Λύση για το δωρεάν πλάνο: υπηρεσία που δέχεται θύρα 2525, π.χ. SMTP2GO: `SMTP_HOST=mail.smtp2go.com`, `SMTP_PORT=2525`, `SMTP_USER` και `SMTP_PASS` του SMTP user, `MAIL_FROM="MEDSERBIA CONSULTINGS <noreply@medserbiaconsultings.gr>"` (διεύθυνση που έχει επαληθευτεί στην υπηρεσία).
+- `ADMIN_EMAIL`: πού έρχονται οι ειδοποιήσεις νέου τεστ και νέου διαγνωστικού.
+- Ο κώδικας είναι στο `mailer.js` και χρησιμοποιείται από όλα τα emails.
 
 ### Άλλες ρυθμίσεις
 - `SESSION_DAYS` (προεπιλογή 14): διάρκεια σύνδεσης.

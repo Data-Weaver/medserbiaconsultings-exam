@@ -23,7 +23,7 @@ const BIND_COOKIE = 'msc_oauth';
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 14);
 const STATE_TTL_MIN = 15;
 const MAGIC_TTL_MIN = 15;
-const outbox = [];                        // used when MAIL_TRANSPORT=memory (tests)
+const { getMailer: mailerFor, outbox } = require('./mailer');      // one shared place for outgoing e-mail
 
 const rand = n => crypto.randomBytes(n).toString('base64url');
 const sha256hex = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -89,24 +89,6 @@ function providerTable() {
     };
   }
   return t;
-}
-
-let _mailer;                                                // created once (undefined = not yet looked at)
-function mailerFor() {
-  const e = process.env;
-  if (e.MAIL_TRANSPORT === 'memory') return { sendMail: async m => { outbox.push(m); return {}; }, from: 'test@localhost' };
-  if (_mailer !== undefined) return _mailer;
-  const nodemailer = require('nodemailer');
-  if (e.SMTP_HOST && e.SMTP_USER && e.SMTP_PASS) {
-    const tr = nodemailer.createTransport({ host: e.SMTP_HOST, port: Number(e.SMTP_PORT || 587), secure: Number(e.SMTP_PORT) === 465, auth: { user: e.SMTP_USER, pass: e.SMTP_PASS } });
-    _mailer = { sendMail: m => tr.sendMail(m), from: e.MAIL_FROM || e.SMTP_USER };
-  } else if (e.SMTP_USER && e.SMTP_PASS) {
-    const tr = nodemailer.createTransport({ service: 'gmail', auth: { user: e.SMTP_USER, pass: e.SMTP_PASS } });
-    _mailer = { sendMail: m => tr.sendMail(m), from: e.MAIL_FROM || e.SMTP_USER };
-  } else {
-    _mailer = null;
-  }
-  return _mailer;
 }
 
 const T = {

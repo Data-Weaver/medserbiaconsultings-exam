@@ -8,6 +8,7 @@
  */
 'use strict';
 const rateLimit = require('express-rate-limit');
+const { getMailer, adminAddress } = require('./mailer');
 
 const EXAM_MINUTES = 90;
 const PER_CATEGORY = 40;
@@ -135,12 +136,12 @@ module.exports = function mountExam(app, db, { requireUser, getClientIP, adminAu
   });
 
   function notifyAdmin(s, r) {
-    if (!(process.env.SMTP_USER && process.env.SMTP_PASS)) return;
+    const mailer = getMailer(), adminTo = adminAddress();
+    if (!mailer || !adminTo) return;
     const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     try {
-      const nodemailer = require('nodemailer');
-      nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }).sendMail({
-        from: process.env.SMTP_USER, to: process.env.ADMIN_EMAIL || process.env.SMTP_USER,
+      mailer.sendMail({
+        from: mailer.from, to: adminTo,
         subject: `📝 Νέο τεστ: ${s.full_name} — ${r.percentage}%`,
         html: `<h2>Νέο τεστ ολοκληρώθηκε</h2><p><strong>Όνομα:</strong> ${esc(s.full_name)}</p><p><strong>Email:</strong> ${esc(s.email)}</p>
           <p><strong>Τηλέφωνο:</strong> ${esc(s.phone)}</p><p><strong>Βαθμός:</strong> ${r.score}/${r.total} (${r.percentage}%)</p>

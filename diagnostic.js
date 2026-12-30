@@ -7,6 +7,7 @@
  */
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
+const { getMailer, adminAddress } = require('./mailer');
 
 const PASS_MARK = 9;                 // 9/15 = 60%
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -119,13 +120,12 @@ module.exports = function mountDiagnostic(app, db, { getClientIP, adminAuth }) {
       message: { title: m[level].title, text: m[level].text(score) }, cta: m.cta
     });
 
-    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const mailer = getMailer(), adminTo = adminAddress();
+    if (mailer && adminTo) {
       try {
-        const nodemailer = require('nodemailer');
-        const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-        transporter.sendMail({
-          from: process.env.SMTP_USER,
-          to: process.env.ADMIN_EMAIL || process.env.SMTP_USER,
+        mailer.sendMail({
+          from: mailer.from,
+          to: adminTo,
           subject: `Νέο διαγνωστικό τεστ: ${session.full_name} — ${score}/15`,
           html: `<h2>Ολοκληρώθηκε δωρεάν διαγνωστικό τεστ</h2>
             <p><strong>Όνομα:</strong> ${esc(session.full_name)}</p>
