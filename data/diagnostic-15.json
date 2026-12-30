@@ -1,0 +1,152 @@
+[
+ {
+  "position": 1,
+  "category": "biology",
+  "question_text": "Which cellular organelle is primarily responsible for ATP synthesis through oxidative phosphorylation?",
+  "option_a": "Golgi apparatus",
+  "option_b": "Endoplasmic reticulum",
+  "option_c": "Mitochondrion",
+  "option_d": "Lysosome",
+  "correct_answer": "C"
+ },
+ {
+  "position": 2,
+  "category": "biology",
+  "question_text": "During which phase of mitosis do sister chromatids separate and move toward opposite poles of the cell?",
+  "option_a": "Prophase",
+  "option_b": "Metaphase",
+  "option_c": "Anaphase",
+  "option_d": "Telophase",
+  "correct_answer": "C"
+ },
+ {
+  "position": 3,
+  "category": "biology",
+  "question_text": "Which enzyme is responsible for unwinding the DNA double helix during DNA replication?",
+  "option_a": "DNA polymerase",
+  "option_b": "DNA helicase",
+  "option_c": "DNA ligase",
+  "option_d": "RNA primase",
+  "correct_answer": "B"
+ },
+ {
+  "position": 4,
+  "category": "biology",
+  "question_text": "In the human heart, which valve prevents the backflow of blood from the left ventricle into the left atrium?",
+  "option_a": "Tricuspid valve",
+  "option_b": "Pulmonary valve",
+  "option_c": "Aortic valve",
+  "option_d": "Mitral (bicuspid) valve",
+  "correct_answer": "D"
+ },
+ {
+  "position": 5,
+  "category": "biology",
+  "question_text": "Which hormone is secreted by the beta cells of the islets of Langerhans in the pancreas to lower blood glucose levels?",
+  "option_a": "Glucagon",
+  "option_b": "Insulin",
+  "option_c": "Cortisol",
+  "option_d": "Adrenaline",
+  "correct_answer": "B"
+ },
+ {
+  "position": 6,
+  "category": "biology",
+  "question_text": "What is the basic structural and functional unit of the human kidney?",
+  "option_a": "Neuron",
+  "option_b": "Alveolus",
+  "option_c": "Nephron",
+  "option_d": "Hepatocyte",
+  "correct_answer": "C"
+ },
+ {
+  "position": 7,
+  "category": "biology",
+  "question_text": "A person with blood type AB negative can safely receive red blood cells from which of the following donors?",
+  "option_a": "O positive",
+  "option_b": "A positive",
+  "option_c": "O negative",
+  "option_d": "B positive",
+  "correct_answer": "C"
+ },
+ {
+  "position": 8,
+  "category": "biology",
+  "question_text": "Which part of the human brain regulates body temperature, hunger, thirst, and circadian rhythms?",
+  "option_a": "Cerebellum",
+  "option_b": "Medulla oblongata",
+  "option_c": "Hypothalamus",
+  "option_d": "Corpus callosum",
+  "correct_answer": "C"
+ },
+ {
+  "position": 9,
+  "category": "chemistry",
+  "question_text": "What is the pH of a 0.001 M aqueous solution of hydrochloric acid (HCl) at 25°C?",
+  "option_a": "1",
+  "option_b": "2",
+  "option_c": "3",
+  "option_d": "11",
+  "correct_answer": "C"
+ },
+ {
+  "position": 10,
+  "category": "chemistry",
+  "question_text": "Which type of chemical bond is formed by the complete transfer of one or more electrons from a metal to a non-metal?",
+  "option_a": "Covalent bond",
+  "option_b": "Ionic bond",
+  "option_c": "Hydrogen bond",
+  "option_d": "Metallic bond",
+  "correct_answer": "B"
+ },
+ {
+  "position": 11,
+  "category": "chemistry",
+  "question_text": "Which of the following functional groups characterizes a carboxylic acid?",
+  "option_a": "-OH",
+  "option_b": "-CHO",
+  "option_c": "-COOH",
+  "option_d": "-NH2",
+  "correct_answer": "C"
+ },
+ {
+  "position": 12,
+  "category": "chemistry",
+  "question_text": "How many moles of NaOH are required to completely neutralize 1 mole of sulfuric acid (H₂SO₄)?",
+  "option_a": "0.5 moles",
+  "option_b": "1 mole",
+  "option_c": "2 moles",
+  "option_d": "4 moles",
+  "correct_answer": "C"
+ },
+ {
+  "position": 13,
+  "category": "chemistry",
+  "question_text": "Which element has the highest electronegativity on the Pauling scale?",
+  "option_a": "Oxygen (O)",
+  "option_b": "Nitrogen (N)",
+  "option_c": "Chlorine (Cl)",
+  "option_d": "Fluorine (F)",
+  "correct_answer": "D"
+ },
+ {
+  "position": 14,
+  "category": "chemistry",
+  "question_text": "What is the oxidation number of sulfur (S) in sulfuric acid (H₂SO₄)?",
+  "option_a": "+2",
+  "option_b": "+4",
+  "option_c": "+6",
+  "option_d": "-2",
+  "correct_answer": "C"
+ },
+ {
+  "position": 15,
+  "category": "chemistry",
+  "question_text": "Which of the following compounds is an isomer of ethanol (CH₃CH₂OH)?",
+  "option_a": "Methanol (CH₃OH)",
+  "option_b": "Dimethyl ether (CH₃OCH₃)",
+  "option_c": "Acetic acid (CH₃COOH)",
+  "option_d": "Propanol (CH₃CH₂CH₂OH)",
+  "correct_answer": "B"
+ }
+]

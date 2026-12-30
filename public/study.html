@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Μελέτη Ερωτήσεων | MEDSERBIA CONSULTINGS</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --primary: #1e3a5f; --primary-dark: #0f2744; --accent: #4fc3f7; --success: #4caf50; --error: #ef5350; --bg: #f0f4f8; --card: #ffffff; --text: #1a1a2e; --text-light: #64748b; }
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-user-select: none; user-select: none; }
+    .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .header h1 { font-size: 1.15rem; font-weight: 700; }
+    .header .right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.8rem; }
+    .header a { color: white; text-decoration: none; font-size: 0.8rem; font-weight: 600; background: rgba(255,255,255,0.15); padding: 0.4rem 0.8rem; border-radius: 8px; }
+    .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+    .card h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--primary); }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab { padding: 0.75rem 1.5rem; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 2px solid #e2e8f0; background: white; }
+    .tab.active-bio { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+    .tab.active-chem { background: #e3f2fd; border-color: #1565c0; color: #1565c0; }
+    .score-bar { position: sticky; top: 0; z-index: 100; background: white; padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-radius: 0 0 12px 12px; margin-bottom: 1rem; gap: 1rem; }
+    .score-text { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .progress-bg { width: 100%; height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 0.5rem; }
+    .progress-fg { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+    .quota { font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.75rem; }
+    .quota.hit { color: #c62828; font-weight: 700; }
+    .qcard { background: var(--card); border-radius: 16px; padding: 1.5rem; margin-bottom: 0.75rem; border: 1px solid #e2e8f0; }
+    .qnum { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .qtxt { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; line-height: 1.5; }
+    .opts { display: flex; flex-direction: column; gap: 0.35rem; }
+    .opt { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+    .opt:hover { border-color: var(--accent); background: #f0f9ff; }
+    .opt.lk { pointer-events: none; opacity: 0.7; }
+    .opt.lk.ok, .opt.lk.no { opacity: 1; }
+    .opt.ok { border-color: var(--success); background: #e8f5e9; }
+    .opt.ok .ol { background: var(--success); color: white; }
+    .opt.no { border-color: var(--error); background: #ffebee; }
+    .opt.no .ol { background: var(--error); color: white; }
+    .ol { width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .fb { margin-top: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 6px; font-weight: 600; font-size: 0.8rem; }
+    .fb.g { background: #e8f5e9; color: #2e7d32; }
+    .fb.r { background: #ffebee; color: #c62828; }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0 2rem; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.4rem; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; font-family: inherit; cursor: pointer; background: var(--primary); color: white; }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .btn.ghost { background: white; color: var(--primary); border: 2px solid #e2e8f0; }
+    .screen { display: none; } .screen.active { display: block; }
+    .final { background: linear-gradient(135deg, #0f2744, #1e3a5f); border-radius: 20px; padding: 2rem; color: white; text-align: center; margin: 2rem 0; }
+    .final .big { font-size: 3.5rem; font-weight: 800; }
+    .err { background: #ffebee; color: #c62828; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  </style>
+  <link rel="stylesheet" href="/css/brand.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="https://medserbiaconsultings.gr/" aria-label="MEDSERBIA CONSULTINGS"><img src="/img/logo-medserbia.webp" alt="MEDSERBIA CONSULTINGS" width="83" height="62"></a>
+    <h1 id="t-title" class="header-title"></h1>
+    <nav>
+      <span id="user-chip" style="display:none;align-items:center;gap:.5rem;"></span>
+      <a id="link-exam" href="/"></a>
+      <a id="link-lang" class="lang" href="#"></a>
+    </nav>
+  </header>
+
+  <div id="screen-login" class="screen active">
+    <div class="container">
+      <div class="card" style="max-width:500px; margin:3rem auto;">
+        <h2 id="t-login"></h2>
+        <div id="login-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-study" class="screen">
+    <div class="container">
+      <div class="tabs">
+        <div class="tab active-bio" id="tab-bio" onclick="showCat('biology')"></div>
+        <div class="tab" id="tab-chem" onclick="showCat('chemistry')"></div>
+      </div>
+      <div class="score-bar">
+        <div style="flex:1;">
+          <div class="score-text">✅ <span id="sc">0</span> / <span id="st">0</span> <span id="t-correct"></span></div>
+          <div class="progress-bg"><div class="progress-fg" id="pf" style="width:0%"></div></div>
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-light); font-weight:600; white-space:nowrap;"><span id="ac">0</span> / <span id="at">0</span></div>
+      </div>
+      <div class="quota" id="quota"></div>
+      <div id="study-error" class="err" style="display:none;"></div>
+      <div id="qcontainer"></div>
+      <div class="pager">
+        <button class="btn ghost" id="btn-prev" onclick="goPage(-1)"></button>
+        <span id="page-info" style="font-weight:600;color:var(--text-light);"></span>
+        <button class="btn" id="btn-next" onclick="goPage(1)"></button>
+      </div>
+      <div id="final-box"></div>
+    </div>
+  </div>
+
+  <script src="/js/auth-ui.js"></script>
+  <script>
+    const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'el';
+    const T = {
+      el: {
+        doc: 'Μελέτη Ερωτήσεων | MEDSERBIA CONSULTINGS', title: 'Μελέτη Ερωτήσεων', exam: '📝 Τεστ', login: '📚 Μελέτη Ερωτήσεων', logout: 'Αποσύνδεση',
+        bio: '🧬 Βιολογία', chem: '⚗️ Χημεία', correct: 'σωστές', prev: '← Προηγούμενη', next: 'Επόμενη →', page: (p, n) => 'Σελίδα ' + p + ' / ' + n,
+        q: (i, n) => 'Ερώτηση ' + i + ' / ' + n, right: '✅ Σωστή!', wrong: c => '❌ Λάθος — Σωστή: ' + c,
+        quota: (u, l) => 'Σήμερα: ' + u + ' / ' + l + ' απαντήσεις', quotaHit: l => 'Φτάσατε το ημερήσιο όριο των ' + l + ' απαντήσεων. Συνεχίστε αύριο.',
+        err: 'Σφάλμα σύνδεσης. Δοκιμάστε ξανά.', scoreOf: c => 'Σκορ — ' + c, ofTotal: (a, b) => a + ' / ' + b + ' σωστές', again: c => '🔄 Ξανά από την αρχή (' + c + ')',
+        confirmReset: 'Να διαγραφεί η πρόοδος αυτής της κατηγορίας; Το ημερήσιο όριο δεν μηδενίζεται.', examHref: '/'
+      },
+      en: {
+        doc: 'Study Mode | MEDSERBIA CONSULTINGS', title: 'Study Mode', exam: '📝 Exam', login: '📚 Study Mode', logout: 'Sign out',
+        bio: '🧬 Biology', chem: '⚗️ Chemistry', correct: 'correct', prev: '← Previous', next: 'Next →', page: (p, n) => 'Page ' + p + ' / ' + n,
+        q: (i, n) => 'Question ' + i + ' / ' + n, right: '✅ Correct!', wrong: c => '❌ Wrong — Correct: ' + c,
+        quota: (u, l) => 'Today: ' + u + ' / ' + l + ' answers', quotaHit: l => 'You have reached the daily limit of ' + l + ' answers. Please continue tomorrow.',
+        err: 'Connection error. Please try again.', scoreOf: c => 'Score — ' + c, ofTotal: (a, b) => a + ' / ' + b + ' correct', again: c => '🔄 Start over (' + c + ')',
+        confirmReset: 'Delete your progress in this category? The daily limit is not reset.', examHref: '/en'
+      }
+    }[LANG];
+
+    const $ = id => document.getElementById(id);
+    let cat = 'biology', page = 0, meta = null, pageData = null, user = null, tabSwitchCount = 0;
+
+    document.documentElement.lang = LANG;
+    document.title = T.doc;
+    $('t-title').textContent = T.title; $('t-login').textContent = T.login;
+    $('link-exam').textContent = T.exam; $('link-exam').href = T.examHref;
+    $('link-lang').textContent = LANG === 'en' ? 'GR' : 'EN'; $('link-lang').href = LANG === 'en' ? '/study.html' : '/study.html?lang=en';
+    $('t-correct').textContent = T.correct;
+    $('btn-prev').textContent = T.prev; $('btn-next').textContent = T.next;
+
+    MSCAuth.init({ lang: LANG, mount: 'login-box', next: LANG === 'en' ? '/study.html?lang=en' : '/study.html', onUser: begin });
+
+    function begin(u) {
+      user = u;
+      const chip = $('user-chip');
+      chip.style.display = 'flex'; chip.innerHTML = '';
+      const who = document.createElement('span'); who.textContent = u.email;
+      const out = document.createElement('a'); out.href = '#'; out.textContent = T.logout;
+      out.addEventListener('click', e => { e.preventDefault(); MSCAuth.logout(); });
+      chip.appendChild(who); chip.appendChild(out);
+      MSCAuth.watermark(u.email);
+      $('screen-login').classList.remove('active');
+      $('screen-study').classList.add('active');
+      loadMeta().then(loadPage);
+    }
+
+    function showErr(msg) { const e = $('study-error'); e.textContent = msg; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 5000); }
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      if (res.status === 401) { location.reload(); throw new Error('login'); }
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    }
+
+    async function loadMeta() {
+      const { res, data } = await api('/api/study/meta');
+      if (!res.ok) return showErr(T.err);
+      meta = data;
+      renderMeta();
+    }
+    function renderMeta() {
+      const b = meta.categories.biology, c = meta.categories.chemistry, cur = meta.categories[cat];
+      $('tab-bio').textContent = T.bio + ' (' + b.correct + '/' + b.total + ')';
+      $('tab-chem').textContent = T.chem + ' (' + c.correct + '/' + c.total + ')';
+      $('tab-bio').className = cat === 'biology' ? 'tab active-bio' : 'tab';
+      $('tab-chem').className = cat === 'chemistry' ? 'tab active-chem' : 'tab';
+      $('sc').textContent = cur.correct; $('st').textContent = cur.answered;
+      $('ac').textContent = cur.answered; $('at').textContent = cur.total;
+      $('pf').style.width = (cur.total ? cur.answered / cur.total * 100 : 0) + '%';
+      const q = $('quota'); const left = meta.dailyLimit - meta.usedToday;
+      q.textContent = left > 0 ? T.quota(meta.usedToday, meta.dailyLimit) : T.quotaHit(meta.dailyLimit);
+      q.className = 'quota' + (left > 0 ? '' : ' hit');
+      renderFinal();
+    }
+
+    function showCat(c) { cat = c; page = 0; renderMeta(); loadPage(); }
+    function goPage(d) { page += d; loadPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    async function loadPage() {
+      const { res, data } = await api('/api/study/page?category=' + cat + '&page=' + page);
+      if (!res.ok) return showErr(T.err);
+      pageData = data;
+      $('btn-prev').disabled = page <= 0;
+      $('btn-next').disabled = page >= data.pages - 1;
+      $('page-info').textContent = T.page(page + 1, data.pages);
+      const box = $('qcontainer'); box.innerHTML = '';
+      data.questions.forEach((q, i) => box.appendChild(card(q, page * data.size + i + 1, data.total)));
+    }
+
+    function card(q, number, total) {
+      const el = document.createElement('div'); el.className = 'qcard'; el.id = 'qc-' + q.id;
+      const n = document.createElement('div'); n.className = 'qnum'; n.textContent = T.q(number, total);
+      const t = document.createElement('div'); t.className = 'qtxt'; t.textContent = q.question_text;
+      const opts = document.createElement('div'); opts.className = 'opts';
+      el.appendChild(n); el.appendChild(t); el.appendChild(opts);
+      paint(el, opts, q, q.my);
+      return el;
+    }
+    function paint(el, opts, q, my) {
+      opts.innerHTML = '';
+      ['A', 'B', 'C', 'D'].forEach(l => {
+        const o = document.createElement('div'); o.className = 'opt';
+        const k = document.createElement('div'); k.className = 'ol'; k.textContent = l;
+        const x = document.createElement('div'); x.textContent = q['option_' + l.toLowerCase()];
+        o.appendChild(k); o.appendChild(x);
+        if (my) {
+          o.className += ' lk';
+          if (l === my.correct) o.className += ' ok'; else if (l === my.selected && !my.isCorrect) o.className += ' no';
+        } else {
+          o.addEventListener('click', () => pick(el, opts, q, l));
+        }
+        opts.appendChild(o);
+      });
+      const old = el.querySelector('.fb'); if (old) old.remove();
+      if (my) {
+        const f = document.createElement('div'); f.className = 'fb ' + (my.isCorrect ? 'g' : 'r');
+        f.textContent = my.isCorrect ? T.right : T.wrong(my.correct); el.appendChild(f);
+      }
+    }
+    let busy = false;
+    async function pick(el, opts, q, letter) {
+      if (busy) return; busy = true;
+      try {
+        const { res, data } = await api('/api/study/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ questionId: q.id, selected: letter }) });
+        if (res.status === 429) { await loadMeta(); return; }
+        if (!res.ok) return showErr(T.err);
+        q.my = { selected: data.selected || letter, isCorrect: data.isCorrect, correct: data.correct };
+        paint(el, opts, q, q.my);
+        await loadMeta();
+      } catch (e) { /* login redirect or network error */ } finally { busy = false; }
+    }
+
+    function renderFinal() {
+      const cur = meta.categories[cat], box = $('final-box');
+      if (!cur.total || cur.answered < cur.total) { box.innerHTML = ''; return; }
+      const label = cat === 'biology' ? T.bio : T.chem;
+      box.innerHTML = '';
+      const d = document.createElement('div'); d.className = 'final';
+      const p = document.createElement('p'); p.style.cssText = 'font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:#4fc3f7;font-weight:700;'; p.textContent = T.scoreOf(label);
+      const big = document.createElement('div'); big.className = 'big'; big.textContent = Math.round(cur.correct / cur.total * 100) + '%';
+      const sub = document.createElement('div'); sub.style.cssText = 'color:#94a3b8;margin-top:0.25rem;'; sub.textContent = T.ofTotal(cur.correct, cur.total);
+      const wrap = document.createElement('div'); wrap.style.marginTop = '1.5rem';
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.style.background = '#4fc3f7'; btn.textContent = T.again(label);
+      btn.addEventListener('click', async () => {
+        if (!confirm(T.confirmReset)) return;
+        await api('/api/study/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category: cat }) });
+        page = 0; await loadMeta(); await loadPage(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      wrap.appendChild(btn); d.appendChild(p); d.appendChild(big); d.appendChild(sub); d.appendChild(wrap); box.appendChild(d);
+    }
+
+    // Tab protection (as before)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && $('screen-study').classList.contains('active')) {
+        tabSwitchCount++;
+        let b = $('tw');
+        if (!b) { b = document.createElement('div'); b.id = 'tw'; b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#ef5350;color:white;padding:1rem;font-weight:600;text-align:center;'; document.body.appendChild(b); }
+        if (tabSwitchCount >= 3) { b.textContent = LANG === 'en' ? '🚫 Locked!' : '🚫 Κλειδώθηκε!'; b.style.display = 'block'; document.querySelectorAll('.opt:not(.lk)').forEach(x => x.style.pointerEvents = 'none'); }
+        else { b.textContent = (LANG === 'en' ? '⚠️ Tab switch (' : '⚠️ Αλλαγή καρτέλας (') + tabSwitchCount + '/3)'; b.style.display = 'block'; setTimeout(() => b.style.display = 'none', 4000); }
+      }
+    });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => e.preventDefault());
+    document.addEventListener('cut', e => e.preventDefault());
+    document.addEventListener('paste', e => e.preventDefault());
+    document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a', 'u', 's'].includes(e.key.toLowerCase())) e.preventDefault(); });
+  </script>
+</body>
+</html>

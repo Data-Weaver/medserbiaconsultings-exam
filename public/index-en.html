@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Simulation | MEDSERBIA CONSULTINGS</title>
+  <link rel="icon" href="https://medserbiaconsultings.gr/assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #1e3a5f;
+      --primary-dark: #0f2744;
+      --accent: #4fc3f7;
+      --success: #4caf50;
+      --error: #ef5350;
+      --warning: #ff9800;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-light: #64748b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .header h1 { font-size: 1.25rem; font-weight: 700; }
+    .header img { height: 40px; }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: white;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Timer bar */
+    .timer-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: white;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: 0 0 12px 12px;
+    }
+
+    .timer-display {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display.warning { color: var(--warning); }
+    .timer-display.danger { color: var(--error); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 50% { opacity: 0.5; } }
+
+    .progress-info {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      margin-top: 0.5rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    /* Question */
+    .question-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .question-number {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .question-category {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .cat-biology { background: #e8f5e9; color: #2e7d32; }
+    .cat-chemistry { background: #e3f2fd; color: #1565c0; }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .option:hover { border-color: var(--accent); background: #f0f9ff; }
+    .option.selected { border-color: var(--primary); background: #e8eef6; }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option.selected .option-letter {
+      background: var(--primary);
+      color: white;
+    }
+
+    .option.locked { pointer-events: none; opacity: 0.7; }
+    .option.locked.correct, .option.locked.wrong { opacity: 1; }
+
+    /* Results */
+    .option.correct { border-color: var(--success); background: #e8f5e9; }
+    .option.correct .option-letter { background: var(--success); color: white; }
+    .option.wrong { border-color: var(--error); background: #ffebee; }
+    .option.wrong .option-letter { background: var(--error); color: white; }
+
+    .instant-feedback {
+      margin-top: 0.75rem;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .instant-feedback.correct-fb { background: #e8f5e9; color: #2e7d32; }
+    .instant-feedback.wrong-fb { background: #ffebee; color: #c62828; }
+
+    .running-score {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .score-display {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .score-number {
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .score-label {
+      font-size: 1.1rem;
+      color: var(--text-light);
+      margin-top: 0.5rem;
+    }
+
+    .score-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .score-box {
+      padding: 1.25rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .score-box.biology { background: #e8f5e9; }
+    .score-box.chemistry { background: #e3f2fd; }
+
+    .score-box h3 { font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.5rem; }
+    .score-box .num { font-size: 2rem; font-weight: 800; }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      gap: 1rem;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 0.4rem;
+      margin: 1rem 0;
+    }
+
+    .q-dot {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .q-dot.answered { background: var(--primary); color: white; border-color: var(--primary); }
+    .q-dot.answered-correct { background: var(--success); color: white; border-color: var(--success); }
+    .q-dot.answered-wrong { background: var(--error); color: white; border-color: var(--error); }
+    .q-dot.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+    .error-msg {
+      background: #ffebee;
+      color: var(--error);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .blocked-screen {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .blocked-screen .material-symbols-outlined {
+      font-size: 4rem;
+      color: var(--error);
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 0.5rem; }
+      .card { padding: 1.25rem; }
+      .question-grid { grid-template-columns: repeat(5, 1fr); }
+      .score-number { font-size: 3rem; }
+      .nav-buttons { flex-direction: column; }
+      .nav-buttons .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/brand.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="https://medserbiaconsultings.gr/" aria-label="MEDSERBIA CONSULTINGS"><img src="/img/logo-medserbia.webp" alt="MEDSERBIA CONSULTINGS" width="83" height="62"></a>
+    <h1 class="header-title">Exam Simulation</h1>
+    <nav>
+      <span id="user-chip" style="display:none;align-items:center;gap:.5rem;"></span>
+      <a href="/study.html?lang=en">Study</a>
+      <a href="https://exam.medserbiaconsultings.gr/diagnostic.html?lang=en">Free Diagnostic Test</a>
+      <a class="lang" href="/">GR</a>
+    </nav>
+  </header>
+
+  <!-- Screen: Sign in -->
+  <div id="screen-code" class="screen active">
+    <div class="container">
+      <div class="card" style="max-width:500px; margin: 3rem auto;">
+        <h2>🔐 Sign in</h2>
+        <div id="login-box"></div>
+        <p style="margin-top:1.25rem;text-align:center;font-size:.95rem;"><a href="/diagnostic.html?lang=en" style="color:var(--primary);font-weight:700;">Want to try first? Free Diagnostic Test (15 Questions) →</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Blocked -->
+  <div id="screen-blocked" class="screen">
+    <div class="container">
+      <div class="card blocked-screen">
+        <span class="material-symbols-outlined">block</span>
+        <h2 style="margin-top:1rem;">You have already participated</h2>
+        <p style="color:var(--text-light); margin-top:0.5rem;">You can only take the exam once from this device.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Registration -->
+  <div id="screen-register" class="screen">
+    <div class="container">
+      <div class="card" style="max-width:600px; margin: 2rem auto;">
+        <h2>📝 Participant Details</h2>
+        <p style="color:var(--text-light); margin-bottom:1.5rem;">Fill in your details before starting the exam.</p>
+        <div id="register-error" class="error-msg" style="display:none;"></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="full-name" readonly placeholder="e.g. John Smith">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" readonly placeholder="e.g. example@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="phone" placeholder="e.g. 6971234567">
+        </div>
+
+        <div style="background:#f0f4f8; border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; border:2px solid #e2e8f0;">
+          <h3 style="font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:0.75rem;">📋 Exam Instructions</h3>
+          <ul style="list-style:none; padding:0; margin:0; font-size:0.9rem; color:var(--text); line-height:1.7;">
+            <li>📝 Each test contains <strong>80 multiple-choice questions</strong> (40 Biology + 40 Chemistry)</li>
+            <li>⏱️ You have <strong>90 minutes</strong> per test</li>
+            <li>🔄 Each test contains <strong>random questions</strong> from the question bank</li>
+            <li>✅ After selecting an answer, you will immediately see if it is correct or wrong</li>
+            <li>🔒 You cannot change your answer after selecting it</li>
+            <li>🔢 You can navigate freely between questions</li>
+            <li>📊 At the end of each test you will see detailed results</li>
+            <li id="limit-note">🔐 Access is through your account</li>
+            <li>🚫 <strong>Do not switch tabs!</strong> On the 3rd tab switch the exam will be locked and submitted automatically</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-primary" onclick="startExam()">
+          <span class="material-symbols-outlined">play_arrow</span> Start Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Exam -->
+  <div id="screen-exam" class="screen">
+    <div class="timer-bar">
+      <div>
+        <div class="timer-display" id="timer">01:30:00</div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="progress-info" id="progress-info">0 / 80</div>
+      <div class="running-score" id="running-score">✅ 0 correct</div>
+    </div>
+    <div class="container">
+      <div class="question-grid" id="question-grid"></div>
+      <div id="question-container"></div>
+      <div class="nav-buttons">
+        <button class="btn btn-primary" id="btn-prev" onclick="prevQuestion()">
+          <span class="material-symbols-outlined">arrow_back</span> Previous
+        </button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">
+          Next <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+      </div>
+      <div style="text-align:center; margin-top:1.5rem;">
+        <button class="btn btn-success" onclick="confirmSubmit()">
+          <span class="material-symbols-outlined">check_circle</span> Submit Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen: Results -->
+  <div id="screen-results" class="screen">
+    <div class="container">
+      <div class="card">
+        <div class="score-display">
+          <h2>📊 Results</h2>
+          <div class="score-number" id="result-score">0%</div>
+          <div class="score-label" id="result-label">0 / 80 correct</div>
+          <div class="score-breakdown">
+            <div class="score-box biology">
+              <h3>🧬 Biology</h3>
+              <div class="num" id="result-bio">0/40</div>
+            </div>
+            <div class="score-box chemistry">
+              <h3>⚗️ Chemistry</h3>
+              <div class="num" id="result-chem">0/40</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h3 style="margin-bottom:1rem; color:var(--primary);">Detailed Results</h3>
+      <div id="results-detail"></div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <script src="/js/auth-ui.js"></script>
+  <script>
+    // State
+    let sessionId = null;
+    let questions = [];
+    let answers = {};
+    let answerResults = {}; // {questionId: {selected, correct, isCorrect}}
+    let correctCount = 0;
+    let currentQ = 0;
+    let timerInterval = null;
+    let timeRemaining = 0;
+    let tabSwitchCount = 0;
+    let storedName = '';
+
+    // Screens
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+    }
+
+    // ---- Account: sign in with Google / Microsoft / Apple / e-mail link (there are no access codes)
+    const LANG = document.documentElement.lang === 'en' ? 'en' : 'el';
+    const STUDY_URL = LANG === 'en' ? '/study.html?lang=en' : '/study.html';
+    const TXT = {
+      el: {
+        conn: 'Σφάλμα σύνδεσης. Δοκιμάστε ξανά.', phone: 'Συμπληρώστε ένα έγκυρο τηλέφωνο.', notEnough: 'Δεν υπάρχουν αρκετές ερωτήσεις αυτή τη στιγμή.',
+        dailyTitle: 'Έχετε ολοκληρώσει το τεστ της ημέρας',
+        dailyText: 'Μπορείτε να δώσετε νέο τεστ 24 ώρες μετά την έναρξη του προηγούμενου. Στο μεταξύ, δοκιμάστε τη ',
+        ipTitle: 'Πολλά τεστ από αυτό το δίκτυο', ipText: 'Σήμερα έχουν γίνει πολλά τεστ από αυτή τη σύνδεση. Δοκιμάστε ξανά αργότερα ή χρησιμοποιήστε τη ',
+        study: 'Μελέτη', limit: n => '🔐 Η πρόσβαση γίνεται με τον λογαριασμό σας · έως ' + n + ' τεστ ανά 24 ώρες',
+        logout: 'Αποσύνδεση', submitErr: 'Σφάλμα κατά την υποβολή. Δοκιμάστε ξανά.'
+      },
+      en: {
+        conn: 'Connection error. Please try again.', phone: 'Please enter a valid phone number.', notEnough: 'There are not enough questions right now.',
+        dailyTitle: "You have completed today's test",
+        dailyText: 'You can take a new test 24 hours after the start of the previous one. In the meantime, try ',
+        ipTitle: 'Many tests from this network', ipText: 'Many tests were taken from this connection today. Please try again later or use ',
+        study: 'Study mode', limit: n => '🔐 Access is through your account · up to ' + n + ' test(s) per 24 hours',
+        logout: 'Sign out', submitErr: 'Submission error. Please try again.'
+      }
+    }[LANG];
+    let currentUser = null;
+
+    MSCAuth.init({ lang: LANG, mount: 'login-box', next: LANG === 'en' ? '/en' : '/', onUser: afterLogin });
+
+    function afterLogin(user) {
+      currentUser = user;
+      document.getElementById('full-name').value = user.name || '';
+      document.getElementById('email').value = user.email;
+      document.getElementById('phone').value = user.phone || '';
+      const chip = document.getElementById('user-chip');
+      chip.style.display = 'flex';
+      chip.innerHTML = '';
+      const who = document.createElement('span');
+      who.textContent = user.email;
+      const out = document.createElement('a');
+      out.href = '#'; out.textContent = TXT.logout;
+      out.style.cssText = 'font-weight:600;padding:0.3rem 0.7rem;border-radius:999px;text-decoration:none;';
+      out.addEventListener('click', e => { e.preventDefault(); MSCAuth.logout(); });
+      chip.appendChild(who); chip.appendChild(out);
+      fetch('/api/exam/resume').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+        if (d.active) return beginFromPayload(d);
+        const note = document.getElementById('limit-note');
+        if (note && d.maxPerDay) note.textContent = TXT.limit(d.maxPerDay);
+        if (d.canStart === false) return showBlocked(d.ipBlocked ? 'ip_limit' : 'daily_limit');
+        showScreen('register');
+      }).catch(() => showScreen('register'));
+    }
+
+    function showBlocked(kind) {
+      const scr = document.getElementById('screen-blocked');
+      scr.querySelector('h2').textContent = kind === 'ip_limit' ? TXT.ipTitle : TXT.dailyTitle;
+      const p = scr.querySelector('p');
+      p.textContent = kind === 'ip_limit' ? TXT.ipText : TXT.dailyText;
+      const a = document.createElement('a');
+      a.href = STUDY_URL; a.textContent = TXT.study; a.style.cssText = 'color:var(--primary);font-weight:700;';
+      p.appendChild(a); p.appendChild(document.createTextNode('.'));
+      showScreen('blocked');
+    }
+
+    // Start (or continue) an exam from the payload sent by the server
+    function beginFromPayload(d) {
+      sessionId = d.sessionId;
+      questions = d.questions;
+      timeRemaining = d.secondsLeft;
+      answers = {};
+      answerResults = {};
+      correctCount = 0;
+      for (const qid of Object.keys(d.answers || {})) {
+        const a = d.answers[qid];
+        answers[qid] = a.selected;
+        answerResults[qid] = { selected: a.selected, correct: a.correct, isCorrect: a.isCorrect };
+        if (a.isCorrect) correctCount++;
+      }
+      const firstOpen = questions.findIndex(q => !answerResults[q.id]);
+      currentQ = firstOpen === -1 ? 0 : firstOpen;
+      showScreen('exam');
+      renderQuestion();
+      renderGrid();
+      startTimer();
+      if (currentUser) MSCAuth.watermark(currentUser.email);
+    }
+
+    // Start exam
+    async function startExam() {
+      const phone = document.getElementById('phone').value.trim();
+      if (!phone) return showError('register-error', TXT.phone);
+      try {
+        const res = await fetch('/api/exam/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) return beginFromPayload(data);
+        if (res.status === 401) return location.reload();
+        if (res.status === 429) return showBlocked(data.error === 'ip_limit' ? 'ip_limit' : 'daily_limit');
+        if (data.error === 'invalid_phone' || data.error === 'phone_required') return showError('register-error', TXT.phone);
+        if (data.error === 'not_enough_questions') return showError('register-error', TXT.notEnough);
+        showError('register-error', TXT.conn);
+      } catch (e) {
+        showError('register-error', TXT.conn);
+      }
+    }
+
+    // Timer
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const h = Math.floor(timeRemaining / 3600);
+      const m = Math.floor((timeRemaining % 3600) / 60);
+      const s = timeRemaining % 60;
+      const el = document.getElementById('timer');
+      el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      el.className = 'timer-display';
+      if (timeRemaining < 300) el.classList.add('danger');
+      else if (timeRemaining < 600) el.classList.add('warning');
+    }
+
+    // Render question
+    function renderQuestion() {
+      const q = questions[currentQ];
+      const catLabel = q.category === 'biology' ? 'Biology' : 'Chemistry';
+      const catClass = q.category === 'biology' ? 'cat-biology' : 'cat-chemistry';
+      const selected = answers[q.id] || '';
+      const result = answerResults[q.id];
+      const isLocked = !!result;
+
+      let feedbackHtml = '';
+      if (result) {
+        if (result.isCorrect) {
+          feedbackHtml = `<div class="instant-feedback correct-fb">✅ Correct answer!</div>`;
+        } else {
+          feedbackHtml = `<div class="instant-feedback wrong-fb">❌ Wrong — The correct answer is: ${result.correct}</div>`;
+        }
+      }
+
+      document.getElementById('question-container').innerHTML = `
+        <div class="question-card">
+          <div class="question-number">Question ${currentQ + 1} / ${questions.length}</div>
+          <span class="question-category ${catClass}">${catLabel}</span>
+          <div class="question-text">${q.question_text}</div>
+          <div class="options">
+            ${['A','B','C','D'].map(letter => {
+              let cls = isLocked ? 'locked' : '';
+              if (result) {
+                if (letter === result.correct) cls += ' correct';
+                else if (letter === result.selected && !result.isCorrect) cls += ' wrong';
+              } else if (selected === letter) {
+                cls += ' selected';
+              }
+              return `<div class="option ${cls}" onclick="${isLocked ? '' : "selectAnswer('" + letter + "')"}">
+                <div class="option-letter">${letter}</div>
+                <div>${q['option_' + letter.toLowerCase()]}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          ${feedbackHtml}
+        </div>
+      `;
+
+      // Update progress
+      const answered = Object.keys(answers).length;
+      document.getElementById('progress-info').textContent = `${answered} / ${questions.length}`;
+      document.getElementById('progress-bar').style.width = `${(answered / questions.length) * 100}%`;
+      document.getElementById('running-score').textContent = `✅ ${correctCount} correct`;
+
+      // Nav buttons
+      document.getElementById('btn-prev').disabled = currentQ === 0;
+      document.getElementById('btn-next').disabled = currentQ === questions.length - 1;
+
+      // Update grid
+      document.querySelectorAll('.q-dot').forEach((dot, i) => {
+        dot.classList.toggle('current', i === currentQ);
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('question-grid');
+      grid.innerHTML = questions.map((q, i) => {
+        const result = answerResults[q.id];
+        let cls = '';
+        if (result) {
+          cls = result.isCorrect ? 'answered-correct' : 'answered-wrong';
+        } else if (answers[q.id]) {
+          cls = 'answered';
+        }
+        const isCurrent = i === currentQ ? 'current' : '';
+        return `<div class="q-dot ${cls} ${isCurrent}" onclick="goToQuestion(${i})">${i+1}</div>`;
+      }).join('');
+    }
+
+    // One answer at a time: the server records it, locks it and returns the correct letter for THIS question only
+    let answering = false;
+    async function selectAnswer(letter) {
+      const q = questions[currentQ];
+      if (answerResults[q.id] || answering) return;
+      answering = true;
+      try {
+        const res = await fetch('/api/exam/answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, questionId: q.id, selected: letter })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.error === 'time_over' || data.error === 'finished') return submitExam();
+          if (res.status === 401) return location.reload();
+          return alert(TXT.conn);
+        }
+        answers[q.id] = letter;
+        answerResults[q.id] = { selected: letter, correct: data.correct, isCorrect: data.isCorrect };
+        if (data.isCorrect && !data.already) correctCount++;
+        renderQuestion();
+        renderGrid();
+      } catch (e) {
+        alert(TXT.conn);
+      } finally {
+        answering = false;
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQ < questions.length - 1) { currentQ++; renderQuestion(); }
+    }
+
+    function prevQuestion() {
+      if (currentQ > 0) { currentQ--; renderQuestion(); }
+    }
+
+    function goToQuestion(i) {
+      currentQ = i;
+      renderQuestion();
+    }
+
+    function confirmSubmit() {
+      const unanswered = questions.length - Object.keys(answers).length;
+      let msg = 'Are you sure you want to submit the exam?';
+      if (unanswered > 0) msg = `You have ${unanswered} unanswered questions. ${msg}`;
+      if (confirm(msg)) submitExam();
+    }
+
+    async function submitExam() {
+      clearInterval(timerInterval);
+      try {
+        const res = await fetch('/api/exam/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'submit');
+        showResults(data);
+      } catch (e) {
+        alert(TXT.submitErr);
+      }
+    }
+
+    function showResults(data) {
+      showScreen('results');
+      document.getElementById('result-score').textContent = data.percentage + '%';
+      document.getElementById('result-label').textContent = `${data.score} / ${data.total} correct`;
+      document.getElementById('result-bio').textContent = `${data.biologyScore} / 40`;
+      document.getElementById('result-chem').textContent = `${data.chemistryScore} / 40`;
+
+
+      const detailHtml = data.details.map((d, i) => {
+        const catLabel = d.category === 'biology' ? 'Biology' : 'Chemistry';
+        const catClass = d.category === 'biology' ? 'cat-biology' : 'cat-chemistry';
+        return `
+          <div class="question-card">
+            <div class="question-number">Question ${i+1}</div>
+            <span class="question-category ${catClass}">${catLabel}</span>
+            <div class="question-text">${d.question_text}</div>
+            <div class="options">
+              ${['A','B','C','D'].map(letter => {
+                let cls = '';
+                if (letter === d.correct_answer) cls = 'correct';
+                else if (letter === d.selected_answer && !d.is_correct) cls = 'wrong';
+                return `<div class="option ${cls}">
+                  <div class="option-letter">${letter}</div>
+                  <div>${d['option_' + letter.toLowerCase()]}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            ${!d.selected_answer ? '<p style="color:var(--warning); margin-top:0.5rem; font-weight:500;">⚠️ Not answered</p>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('results-detail').innerHTML = detailHtml;
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 5000);
+    }
+
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    // Tab switch detection
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && sessionId && document.getElementById('screen-exam').classList.contains('active')) {
+        tabSwitchCount++;
+        if (tabSwitchCount >= 3) {
+          showTabWarning('🚫 You switched tabs 3 times. The exam is being submitted automatically.');
+          setTimeout(() => submitExam(), 1500);
+        } else {
+          const remaining = 3 - tabSwitchCount;
+          showTabWarning(`⚠️ Warning! You switched tabs (${tabSwitchCount}/3). On the 3rd time the exam will be locked and submitted automatically. ${remaining} chance(s) remaining.`);
+        }
+      }
+    });
+
+    function showTabWarning(msg) {
+      let banner = document.getElementById('tab-warning');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'tab-warning';
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#ef5350;color:white;padding:1rem 1.5rem;font-weight:600;font-size:0.95rem;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.3);';
+        document.body.appendChild(banner);
+      }
+      banner.textContent = msg;
+      banner.style.display = 'block';
+      if (tabSwitchCount < 3) {
+        setTimeout(() => { if (banner) banner.style.display = 'none'; }, 5000);
+      }
+    }
+
+    // Block right-click, copy, cut, paste
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => e.preventDefault());
+    document.addEventListener('cut', e => e.preventDefault());
+    document.addEventListener('paste', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['c','v','x','a','u','s'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Δωρεάν Διαγνωστικό Τεστ Εισαγωγής | MEDSERBIA CONSULTINGS</title>
+<meta name="description" content="Δωρεάν διαγνωστικό τεστ 15 ερωτήσεων Βιολογίας & Χημείας στα Αγγλικά, επιπέδου εισαγωγικών εξετάσεων σερβικών ιατρικών σχολών.">
+<link rel="icon" href="https://medserbiaconsultings.gr/assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <meta name="theme-color" content="#0f172a">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #1e3a5f; --primary-dark: #0f2744; --accent: #3b82f6; --gold: #fbbf24; --gold-dark: #f59e0b;
+  --success: #16a34a; --error: #dc2626; --bg: #f0f4f8; --card: #fff; --text: #1a1a2e; --muted: #64748b; --line: #e2e8f0;
+}
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.5; }
+.header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.header a.brand { display: flex; align-items: center; text-decoration: none; }
+.header img { height: 56px; width: auto; display: block; }
+.header nav { display: flex; align-items: center; gap: .75rem; font-size: .9rem; }
+.header nav a { color: #fff; text-decoration: none; opacity: .9; }
+.header nav a:hover { opacity: 1; text-decoration: underline; }
+.header nav .lang { border: 1px solid rgba(255,255,255,.4); border-radius: 8px; padding: .25rem .6rem; font-weight: 600; }
+main { flex: 1; width: 100%; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: var(--card); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(15,39,68,.08); }
+h1 { font-size: 1.75rem; line-height: 1.2; color: var(--primary-dark); margin-bottom: .75rem; }
+.lead { color: var(--muted); margin-bottom: 1.5rem; }
+.badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.badge { background: #eff6ff; color: var(--primary); border: 1px solid #dbeafe; border-radius: 999px; padding: .25rem .75rem; font-size: .85rem; font-weight: 600; }
+label.field { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .35rem; }
+input[type=text], input[type=email], input[type=tel] { width: 100%; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; margin-bottom: 1rem; background: #f8fafc; }
+input:focus-visible, button:focus-visible, .opt:focus-within { outline: 3px solid rgba(59,130,246,.45); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.consent { display: flex; gap: .6rem; align-items: flex-start; font-size: .85rem; color: var(--muted); margin: .25rem 0 1.25rem; }
+.consent input { margin-top: .2rem; width: 1rem; height: 1rem; }
+.consent a { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border: 0; border-radius: 999px; padding: .9rem 1.6rem; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; text-align: center; transition: transform .15s, background .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-gold { background: var(--gold); color: var(--primary-dark); box-shadow: 0 6px 18px rgba(245,158,11,.35); }
+.btn-gold:hover:not(:disabled) { background: #fcd34d; }
+.btn-ghost { background: #fff; color: var(--primary); border: 1px solid var(--line); }
+.btn-wide { width: 100%; }
+.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: .75rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-size: .9rem; }
+.hidden { display: none !important; }
+/* quiz */
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .6rem; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.pill { background: #eff6ff; color: var(--primary); border-radius: 999px; padding: .15rem .7rem; font-size: .8rem; font-weight: 700; }
+.bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 1.5rem; }
+.bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--gold-dark)); transition: width .25s; }
+.qtext { font-size: 1.2rem; font-weight: 700; line-height: 1.4; margin-bottom: 1.25rem; }
+.opts { display: grid; gap: .6rem; margin-bottom: 1.5rem; border: 0; }
+.opt { display: flex; gap: .75rem; align-items: flex-start; border: 2px solid var(--line); border-radius: 12px; padding: .8rem 1rem; cursor: pointer; background: #fff; }
+.opt:hover { border-color: #93c5fd; background: #f8fbff; }
+.opt input { position: absolute; opacity: 0; pointer-events: none; }
+.opt .key { flex: 0 0 auto; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #eff6ff; color: var(--primary); font-weight: 800; display: grid; place-items: center; font-size: .85rem; }
+.opt.sel { border-color: var(--accent); background: #eff6ff; }
+.opt.sel .key { background: var(--accent); color: #fff; }
+.nav { display: flex; justify-content: space-between; gap: 1rem; }
+.dots { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
+.dots button { width: 1.7rem; height: 1.7rem; border-radius: 6px; border: 1px solid var(--line); background: #fff; font-size: .72rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+.dots button.done { background: #dbeafe; border-color: #93c5fd; color: var(--primary); }
+.dots button.cur { background: var(--primary); border-color: var(--primary); color: #fff; }
+/* result */
+.score { text-align: center; margin-bottom: 1.5rem; }
+.score .big { font-size: 3.5rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+.score .big small { font-size: 1.5rem; color: var(--muted); font-weight: 700; }
+.score .pct { color: var(--muted); font-weight: 600; margin-top: .25rem; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.split div { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; text-align: center; }
+.split b { display: block; font-size: 1.4rem; color: var(--primary-dark); }
+.split span { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.msg { border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.msg.low { background: #fff7ed; border: 1px solid #fed7aa; }
+.msg.good { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.msg h2 { font-size: 1.25rem; margin-bottom: .4rem; color: var(--primary-dark); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+footer { text-align: center; color: #64748b; font-size: .75rem; padding: 1.5rem 1rem 2rem; max-width: 900px; margin: 0 auto; line-height: 1.6; }
+@media (max-width: 600px) { .row2, .split { grid-template-columns: 1fr; } .card { padding: 1.25rem; } h1 { font-size: 1.4rem; } .header img { height: 44px; } .nav { flex-direction: column-reverse; } .nav .btn { width: 100%; } }
+</style>
+<link rel="stylesheet" href="/css/brand.css">
+</head>
+<body>
+<header class="header">
+  <a class="brand" id="brand" href="https://medserbiaconsultings.gr/" aria-label="MEDSERBIA CONSULTINGS"><img src="/img/logo-medserbia.webp" alt="MEDSERBIA CONSULTINGS" width="75" height="56"></a>
+  <nav>
+    <a id="site-link" href="https://medserbiaconsultings.gr/"></a>
+    <a id="lang-link" class="lang" href="?lang=en"></a>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. intro + form -->
+  <section id="view-intro" class="card" aria-labelledby="t-title">
+    <h1 id="t-title"></h1>
+    <p class="lead" id="t-lead"></p>
+    <div class="badges" id="t-badges"></div>
+    <div id="intro-error" class="error hidden" role="alert"></div>
+    <form id="start-form" novalidate>
+      <div class="row2">
+        <div><label class="field" for="f-name" id="l-name"></label><input type="text" id="f-name" name="name" autocomplete="name" required maxlength="120"></div>
+        <div><label class="field" for="f-email" id="l-email"></label><input type="email" id="f-email" name="email" autocomplete="email" required maxlength="160"></div>
+      </div>
+      <label class="field" for="f-phone" id="l-phone"></label>
+      <input type="tel" id="f-phone" name="phone" autocomplete="tel" maxlength="40">
+      <label class="consent"><input type="checkbox" id="f-consent" required><span id="l-consent"></span></label>
+      <button type="submit" class="btn btn-gold btn-wide" id="btn-start"></button>
+    </form>
+  </section>
+
+  <!-- 2. quiz -->
+  <section id="view-quiz" class="card hidden" aria-live="polite">
+    <div class="qhead"><span id="q-count"></span><span class="pill" id="q-cat"></span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="q-bar-wrap"><span id="q-bar"></span></div>
+    <div class="dots" id="q-dots" aria-hidden="true"></div>
+    <div id="quiz-error" class="error hidden" role="alert"></div>
+    <p class="qtext" id="q-text"></p>
+    <fieldset class="opts" id="q-opts"><legend class="hidden" id="q-legend"></legend></fieldset>
+    <div class="nav">
+      <button type="button" class="btn btn-ghost" id="btn-prev"></button>
+      <button type="button" class="btn btn-gold" id="btn-next"></button>
+    </div>
+  </section>
+
+  <!-- 3. result -->
+  <section id="view-result" class="card hidden" aria-live="polite">
+    <div class="score"><div class="big"><span id="r-score"></span><small> / <span id="r-total"></span></small></div><div class="pct" id="r-pct"></div></div>
+    <div class="split"><div><b id="r-bio"></b><span id="r-bio-l"></span></div><div><b id="r-chem"></b><span id="r-chem-l"></span></div></div>
+    <div class="msg" id="r-msg"><h2 id="r-title"></h2><p id="r-text"></p></div>
+    <div class="actions">
+      <a class="btn btn-gold" id="r-cta" target="_blank" rel="noopener"></a>
+      <button type="button" class="btn btn-ghost" id="r-again"></button>
+    </div>
+  </section>
+</main>
+<footer id="legal"></footer>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var LANG = params.get('lang') === 'en' ? 'en' : 'el';
+  var SITE = 'https://medserbiaconsultings.gr' + (LANG === 'en' ? '/en/' : '/');
+  var T = {
+    el: {
+      title: 'Δωρεάν Διαγνωστικό Τεστ Εισαγωγής',
+      lead: '15 ερωτήσεις πολλαπλής επιλογής στα Αγγλικά, επιπέδου εισαγωγικών εξετάσεων σερβικών ιατρικών σχολών. Δεν απαιτείται σύνδεση.',
+      badges: ['8 ερωτήσεις Βιολογίας', '7 ερωτήσεις Χημείας', 'Άμεσο αποτέλεσμα'],
+      name: 'Ονοματεπώνυμο *', email: 'Email *', phone: 'Τηλέφωνο (προαιρετικό)',
+      consent: 'Αποδέχομαι την <a href="' + SITE + 'privacy-policy.html" target="_blank" rel="noopener">Πολιτική Απορρήτου</a> και συναινώ να επικοινωνήσει μαζί μου η MEDSERBIA CONSULTINGS σχετικά με το αποτέλεσμά μου. *',
+      start: 'Έναρξη Τεστ', starting: 'Φόρτωση…',
+      qOf: function (n, t) { return 'Ερώτηση ' + n + ' από ' + t; }, biology: 'Βιολογία', chemistry: 'Χημεία',
+      prev: 'Προηγούμενη', next: 'Επόμενη', finish: 'Ολοκλήρωση', finishing: 'Υποβολή…',
+      unanswered: function (n) { return 'Έχετε ' + n + ' αναπάντητες ερωτήσεις. Να ολοκληρωθεί το τεστ;'; },
+      result: 'Το αποτέλεσμά σας', pct: function (p) { return p + '% σωστές απαντήσεις'; }, again: 'Νέα προσπάθεια', back: 'Επιστροφή στο site',
+      errForm: 'Συμπληρώστε σωστά το ονοματεπώνυμο και το email σας και αποδεχτείτε την Πολιτική Απορρήτου.',
+      errServer: 'Κάτι πήγε στραβά. Δοκιμάστε ξανά σε λίγο.', errLimit: 'Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά αργότερα.',
+      legal: '© 2026 MEDSERBIA CONSULTINGS Ι.Κ.Ε. | Επίσημος Συνεργάτης (Authorized Partner) Κρατικών Πανεπιστημίων της Δημοκρατίας της Σερβίας | Έδρα: Θέση Καραμπάμπα (6,5 χλμ Ε.Ο. Τρικάλων - Καλαμπάκας), Τρίκαλα, Τ.Κ. 42100 | Α.Φ.Μ.: 803263502 | Γ.Ε.ΜΗ.: 193339331000. Με επιφύλαξη παντός δικαιώματος.',
+      otherLang: 'English', docTitle: 'Δωρεάν Διαγνωστικό Τεστ Εισαγωγής | MEDSERBIA CONSULTINGS'
+    },
+    en: {
+      title: 'Free Entrance Diagnostic Test',
+      lead: '15 multiple-choice questions in English, at the level of the entrance exams of Serbian medical schools. No sign-in required.',
+      badges: ['8 Biology questions', '7 Chemistry questions', 'Instant result'],
+      name: 'Full name *', email: 'Email *', phone: 'Phone (optional)',
+      consent: 'I accept the <a href="' + SITE + 'privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and agree that MEDSERBIA CONSULTINGS may contact me about my result. *',
+      start: 'Start the Test', starting: 'Loading…',
+      qOf: function (n, t) { return 'Question ' + n + ' of ' + t; }, biology: 'Biology', chemistry: 'Chemistry',
+      prev: 'Previous', next: 'Next', finish: 'Finish', finishing: 'Submitting…',
+      unanswered: function (n) { return 'You have ' + n + ' unanswered question(s). Finish the test anyway?'; },
+      result: 'Your result', pct: function (p) { return p + '% correct answers'; }, again: 'Try again', back: 'Back to the website',
+      errForm: 'Please enter your full name and a valid email, and accept the Privacy Policy.',
+      errServer: 'Something went wrong. Please try again shortly.', errLimit: 'Too many attempts. Please try again later.',
+      legal: '© 2026 MEDSERBIA CONSULTINGS I.K.E. | Official Partner (Authorized Partner) of State Universities of the Republic of Serbia | Registered office: Karampampa location (6.5 km Trikala - Kalambaka National Road), Trikala, P.C. 42100, Greece | VAT No.: 803263502 | G.E.MI. No.: 193339331000. All rights reserved.',
+      otherLang: 'Ελληνικά', docTitle: 'Free Entrance Diagnostic Test | MEDSERBIA CONSULTINGS'
+    }
+  }[LANG];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { sessionId: null, token: null, questions: [], answers: {}, idx: 0 };
+
+  // ---- static texts
+  document.documentElement.lang = LANG;
+  document.title = T.docTitle;
+  $('brand').href = SITE; $('site-link').href = SITE; $('site-link').textContent = T.back;
+  $('lang-link').textContent = T.otherLang; $('lang-link').href = LANG === 'en' ? 'diagnostic.html' : 'diagnostic.html?lang=en';
+  $('t-title').textContent = T.title; $('t-lead').textContent = T.lead;
+  T.badges.forEach(function (b) { var s = document.createElement('span'); s.className = 'badge'; s.textContent = b; $('t-badges').appendChild(s); });
+  $('l-name').textContent = T.name; $('l-email').textContent = T.email; $('l-phone').textContent = T.phone;
+  $('l-consent').innerHTML = T.consent; $('btn-start').textContent = T.start;
+  $('btn-prev').textContent = T.prev; $('r-again').textContent = T.again; $('legal').textContent = T.legal;
+  $('r-bio-l').textContent = T.biology; $('r-chem-l').textContent = T.chemistry;
+
+  function show(view) { ['view-intro', 'view-quiz', 'view-result'].forEach(function (v) { $(v).classList.toggle('hidden', v !== view); }); window.scrollTo(0, 0); }
+  function showError(id, msg) { var e = $(id); e.textContent = msg; e.classList.toggle('hidden', !msg); }
+  function apiError(res, body) { return res.status === 429 ? T.errLimit : (res.status === 400 && body && /name|email|consent/.test(body.error || '') ? T.errForm : T.errServer); }
+
+  // ---- start
+  $('start-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    showError('intro-error', '');
+    var name = $('f-name').value.trim(), email = $('f-email').value.trim(), phone = $('f-phone').value.trim(), consent = $('f-consent').checked;
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !consent) { showError('intro-error', T.errForm); return; }
+    var btn = $('btn-start'); btn.disabled = true; btn.textContent = T.starting;
+    fetch('/api/diagnostic/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullName: name, email: email, phone: phone, lang: LANG, consent: true }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; }); })
+      .then(function (r) {
+        if (!r.res.ok) { showError('intro-error', apiError(r.res, r.body)); return; }
+        state.sessionId = r.body.sessionId; state.token = r.body.token; state.questions = r.body.questions; state.answers = {}; state.idx = 0;
+        buildDots(); renderQuestion(); show('view-quiz');
+      })
+      .catch(function () { showError('intro-error', T.errServer); })
+      .then(function () { btn.disabled = false; btn.textContent = T.start; });
+  });
+
+  // ---- quiz
+  function buildDots() {
+    var wrap = $('q-dots'); wrap.innerHTML = '';
+    state.questions.forEach(function (q, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = String(i + 1); b.setAttribute('data-i', i);
+      b.addEventListener('click', function () { state.idx = i; renderQuestion(); });
+      wrap.appendChild(b);
+    });
+  }
+  function answeredCount() { return Object.keys(state.answers).length; }
+  function renderQuestion() {
+    var total = state.questions.length, q = state.questions[state.idx];
+    $('q-count').textContent = T.qOf(state.idx + 1, total);
+    $('q-cat').textContent = q.category === 'biology' ? T.biology : T.chemistry;
+    $('q-bar').style.width = Math.round(answeredCount() / total * 100) + '%';
+    $('q-bar-wrap').setAttribute('aria-valuenow', String(Math.round(answeredCount() / total * 100)));
+    $('q-text').textContent = q.question_text;
+    var fs = $('q-opts'); fs.innerHTML = '';
+    var legend = document.createElement('legend'); legend.className = 'hidden'; legend.textContent = q.question_text; fs.appendChild(legend);
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var lab = document.createElement('label'); lab.className = 'opt' + (state.answers[q.id] === k ? ' sel' : '');
+      var inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'q' + q.id; inp.value = k; inp.checked = state.answers[q.id] === k;
+      var key = document.createElement('span'); key.className = 'key'; key.textContent = k;
+      var txt = document.createElement('span'); txt.textContent = q.options[k];
+      inp.addEventListener('change', function () { state.answers[q.id] = k; renderQuestion(); });
+      lab.appendChild(inp); lab.appendChild(key); lab.appendChild(txt); fs.appendChild(lab);
+    });
+    var last = state.idx === total - 1;
+    $('btn-prev').disabled = state.idx === 0;
+    $('btn-next').textContent = last ? T.finish : T.next;
+    Array.prototype.forEach.call($('q-dots').children, function (b, i) { b.className = (i === state.idx ? 'cur' : (state.answers[state.questions[i].id] ? 'done' : '')); });
+  }
+  $('btn-prev').addEventListener('click', function () { if (state.idx > 0) { state.idx--; renderQuestion(); } });
+  $('btn-next').addEventListener('click', function () {
+    var total = state.questions.length;
+    if (state.idx < total - 1) { state.idx++; renderQuestion(); return; }
+    var missing = total - answeredCount();
+    if (missing > 0 && !window.confirm(T.unanswered(missing))) return;
+    submit();
+  });
+
+  // ---- submit + result
+  function submit() {
+    showError('quiz-error', '');
+    var btn = $('btn-next'); btn.disabled = true; btn.textContent = T.finishing;
+    fetch('/api/diagnostic/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: state.sessionId, token: state.token, answers: state.answers }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { res: res, body: body }; }); })
+      .then(function (r) {
+        if (!r.res.ok) { showError('quiz-error', apiError(r.res, r.body)); btn.disabled = false; btn.textContent = T.finish; return; }
+        renderResult(r.body); show('view-result');
+      })
+      .catch(function () { showError('quiz-error', T.errServer); btn.disabled = false; btn.textContent = T.finish; });
+  }
+  function renderResult(d) {
+    $('r-score').textContent = d.score; $('r-total').textContent = d.total; $('r-pct').textContent = T.pct(d.percentage);
+    $('r-bio').textContent = d.biologyScore + ' / ' + d.biologyTotal; $('r-chem').textContent = d.chemistryScore + ' / ' + d.chemistryTotal;
+    $('r-msg').className = 'msg ' + d.level; $('r-title').textContent = d.message.title; $('r-text').textContent = d.message.text;
+    $('r-cta').textContent = d.cta.label; $('r-cta').href = d.cta.url;
+  }
+  $('r-again').addEventListener('click', function () { $('start-form').reset(); state = { sessionId: null, token: null, questions: [], answers: {}, idx: 0 }; $('btn-next').disabled = false; show('view-intro'); });
+})();
+</script>
+</body>
+</html>

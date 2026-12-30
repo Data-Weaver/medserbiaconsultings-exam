@@ -1,0 +1,16 @@
+/* MEDSERBIA CONSULTINGS look for the exam platform: same palette, logo and typeface as medserbiaconsultings.gr */
+:root{--primary:#0f172a;--primary-dark:#020617;--accent:#3b82f6;--gold:#fbbf24;--bg:#f8fafc;--text:#1e293b;--text-light:#64748b}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.header{background:#fff!important;color:var(--primary)!important;padding:.55rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;box-shadow:0 1px 8px rgba(15,23,42,.06)}
+.header a.brand{display:flex;align-items:center;background:none!important;padding:0!important;border-radius:0}
+.header a.brand img{height:62px;width:auto;display:block}
+.header .header-title{font-size:1.05rem;font-weight:700;color:var(--primary);margin:0 auto 0 0;padding-left:1rem;border-left:2px solid #e2e8f0;line-height:1.2}
+.header nav,.header .header-nav{display:flex;align-items:center;gap:.5rem;margin-left:auto;flex-wrap:wrap;font-size:.85rem}
+.header nav a{color:var(--primary)!important;background:#f1f5f9!important;padding:.45rem .95rem;border-radius:999px;font-weight:600;font-size:.82rem;text-decoration:none;opacity:1;border:1px solid transparent}
+.header nav a:hover{background:#e2e8f0!important;text-decoration:none}
+.header nav a.lang{background:#fff!important;border-color:#cbd5e1}
+.header #user-chip{color:var(--text-light)!important;font-size:.8rem!important}
+.header #user-chip a{background:var(--primary)!important;color:#fff!important}
+.btn-primary{background:var(--primary)}
+.btn-primary:hover{background:#1e293b}
+@media (max-width:600px){.header{padding:.5rem 1rem;gap:.6rem}.header a.brand img{height:46px}.header .header-title{display:none}.header nav{width:100%;margin-left:0;justify-content:flex-end}}
