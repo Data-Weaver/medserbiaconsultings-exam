@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
@@ -8,55 +7,20 @@ const db = require('./database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Run seed on startup if questions table is empty
-const qCount = db.prepare('SELECT COUNT(*) as c FROM questions').get().c;
-if (qCount === 0) {
-  console.log('No questions found, running seed...');
-  require('child_process').execSync('node seed.js', { cwd: __dirname, stdio: 'inherit' });
-  console.log('Seed complete on startup');
-}
+// Question pool = data/bank-1000.json (old questions are removed/deactivated) + free diagnostic test
+require('./bank-sync')(db);
 
 // Trust proxy (required for Render)
 app.set('trust proxy', 1);
 
-// Shuffle answer options for a question
-function shuffleAnswers(q) {
-  const options = [
-    { letter: 'A', text: q.option_a },
-    { letter: 'B', text: q.option_b },
-    { letter: 'C', text: q.option_c },
-    { letter: 'D', text: q.option_d }
-  ];
-  // Fisher-Yates shuffle
-  for (let i = options.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [options[i], options[j]] = [options[j], options[i]];
-  }
-  // Find new position of correct answer
-  const newLetters = ['A', 'B', 'C', 'D'];
-  let newCorrect = 'A';
-  options.forEach((opt, idx) => {
-    if (opt.letter === q.correct_answer) newCorrect = newLetters[idx];
-  });
-  return {
-    ...q,
-    option_a: options[0].text,
-    option_b: options[1].text,
-    option_c: options[2].text,
-    option_d: options[3].text,
-    correct_answer: newCorrect
-  };
-}
-
 // Middleware
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors());
+// (no CORS: the pages and the API are served from the same origin)
 app.use(express.json());
-// Serve static files — check both 'public' subfolder and root (for Render deploy)
+app.use('/api/', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+// Static files: ONLY the public/ folder. (Never serve the project root: it contains the database and data/bank-1000.json.)
 const fs = require('fs');
-const publicDir = fs.existsSync(path.join(__dirname, 'public', 'index.html'))
-  ? path.join(__dirname, 'public')
-  : __dirname;
+const publicDir = path.join(__dirname, 'public');
 app.use(express.static(publicDir));
 
 // Serve English version
@@ -67,6 +31,8 @@ app.get('/en', (req, res) => {
 // Rate limiting
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
 app.use('/api/', limiter);
+// failed admin attempts (wrong password on any admin endpoint) are limited per IP
+app.use('/api/admin/', rateLimit({ windowMs: 15 * 60 * 1000, max: 30, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts.' } }));
 
 // Helper: get client IP
 function getClientIP(req) {
@@ -75,213 +41,13 @@ function getClientIP(req) {
 
 // ============ PUBLIC API ============
 
-// Verify access code (one-time codes for exam)
-app.post('/api/verify-code', (req, res) => {
-  const { code } = req.body;
-  const examCode = db.prepare("SELECT * FROM exam_codes WHERE code = ? AND used = 0 AND type = 'exam'").get(code);
-  if (examCode) {
-    return res.json({ valid: true, codeId: examCode.id });
-  }
-  res.json({ valid: false });
-});
-
-// Check if user already registered (by email)
-app.get('/api/check-ip', (req, res) => {
-  res.json({ registered: false });
-});
-
-// Start exam session (new test or first test)
-app.post('/api/start-exam', (req, res) => {
-  const { fullName, email, phone, codeId } = req.body;
-  const ip = getClientIP(req);
-  const timeLimit = 90;
-
-  // Mark one-time code as used
-  if (codeId) {
-    const code = db.prepare('SELECT * FROM exam_codes WHERE id = ? AND used = 0').get(codeId);
-    if (!code) {
-      return res.status(403).json({ error: 'Ο κωδικός έχει ήδη χρησιμοποιηθεί.' });
-    }
-    db.prepare('UPDATE exam_codes SET used = 1, used_by = ?, used_at = CURRENT_TIMESTAMP WHERE id = ?').run(fullName, codeId);
-  }
-
-  // Get random questions (no IP-based exclusion)
-  const biologyQs = db.prepare(`SELECT id FROM questions WHERE category = 'biology' ORDER BY RANDOM() LIMIT 40`).all();
-  const chemistryQs = db.prepare(`SELECT id FROM questions WHERE category = 'chemistry' ORDER BY RANDOM() LIMIT 40`).all();
-
-  if (biologyQs.length < 40 || chemistryQs.length < 40) {
-    return res.status(400).json({ error: 'Δεν υπάρχουν αρκετές νέες ερωτήσεις. Έχετε ολοκληρώσει όλα τα διαθέσιμα τεστ!' });
-  }
-
-  // Create session
-  const session = db.prepare(
-    'INSERT INTO exam_sessions (full_name, email, phone, ip_address, time_limit_minutes) VALUES (?, ?, ?, ?, ?)'
-  ).run(fullName, email, phone, ip, timeLimit);
-
-  const sessionId = session.lastInsertRowid;
-  const questionIds = [...biologyQs, ...chemistryQs].map(q => q.id);
-
-  // Shuffle questions
-  for (let i = questionIds.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [questionIds[i], questionIds[j]] = [questionIds[j], questionIds[i]];
-  }
-
-  // Pre-create answer rows
-  const insertAnswer = db.prepare('INSERT INTO exam_answers (session_id, question_id) VALUES (?, ?)');
-  const insertMany = db.transaction((ids) => {
-    for (const qId of ids) insertAnswer.run(sessionId, qId);
-  });
-  insertMany(questionIds);
-
-  // Fetch full questions
-  const placeholders = questionIds.map(() => '?').join(',');
-  const questions = db.prepare(`SELECT id, category, question_text, option_a, option_b, option_c, option_d, correct_answer FROM questions WHERE id IN (${placeholders})`).all(...questionIds);
-
-  // Sort by our shuffled order
-  const orderMap = {};
-  questionIds.forEach((id, idx) => orderMap[id] = idx);
-  questions.sort((a, b) => orderMap[a.id] - orderMap[b.id]);
-
-  res.json({ sessionId, questions, timeLimitMinutes: timeLimit });
-});
-
-// Submit exam
-app.post('/api/submit-exam', (req, res) => {
-  const { sessionId, answers } = req.body;
-
-  const session = db.prepare('SELECT * FROM exam_sessions WHERE id = ?').get(sessionId);
-  if (!session) return res.status(404).json({ error: 'Session not found.' });
-  if (session.status === 'completed') return res.status(400).json({ error: 'Exam already submitted.' });
-
-  let totalCorrect = 0;
-  let biologyCorrect = 0;
-  let chemistryCorrect = 0;
-
-  const updateAnswer = db.prepare('UPDATE exam_answers SET selected_answer = ?, is_correct = ? WHERE session_id = ? AND question_id = ?');
-
-  const processAnswers = db.transaction(() => {
-    for (const [questionId, selectedAnswer] of Object.entries(answers)) {
-      const question = db.prepare('SELECT correct_answer, category FROM questions WHERE id = ?').get(parseInt(questionId));
-      if (!question) continue;
-
-      const isCorrect = question.correct_answer === selectedAnswer ? 1 : 0;
-      updateAnswer.run(selectedAnswer || null, isCorrect, sessionId, parseInt(questionId));
-
-      if (isCorrect) {
-        totalCorrect++;
-        if (question.category === 'biology') biologyCorrect++;
-        else chemistryCorrect++;
-      }
-    }
-
-    db.prepare(
-      'UPDATE exam_sessions SET score = ?, biology_score = ?, chemistry_score = ?, completed_at = CURRENT_TIMESTAMP, status = ? WHERE id = ?'
-    ).run(totalCorrect, biologyCorrect, chemistryCorrect, 'completed', sessionId);
-  });
-
-  processAnswers();
-
-  // Get detailed results
-  const examAnswers = db.prepare(`
-    SELECT q.id, q.category, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer, ea.selected_answer, ea.is_correct
-    FROM exam_answers ea
-    JOIN questions q ON ea.question_id = q.id
-    WHERE ea.session_id = ?
-  `).all(sessionId);
-
-  res.json({
-    score: totalCorrect,
-    total: 80,
-    biologyScore: biologyCorrect,
-    chemistryScore: chemistryCorrect,
-    percentage: Math.round((totalCorrect / 80) * 100),
-    details: examAnswers
-  });
-
-  // Send email notification to admin
-  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    try {
-      const nodemailer = require('nodemailer');
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-      });
-      const pct = Math.round((totalCorrect / 80) * 100);
-      const updatedSession = db.prepare('SELECT * FROM exam_sessions WHERE id = ?').get(sessionId);
-      transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: process.env.ADMIN_EMAIL || process.env.SMTP_USER,
-        subject: `📝 Νέο τεστ: ${updatedSession.full_name} — ${pct}%`,
-        html: `<h2>Νέο τεστ ολοκληρώθηκε</h2>
-          <p><strong>Όνομα:</strong> ${updatedSession.full_name}</p>
-          <p><strong>Email:</strong> ${updatedSession.email}</p>
-          <p><strong>Τηλέφωνο:</strong> ${updatedSession.phone}</p>
-          <p><strong>Βαθμός:</strong> ${totalCorrect}/80 (${pct}%)</p>
-          <p><strong>Βιολογία:</strong> ${biologyCorrect}/40</p>
-          <p><strong>Χημεία:</strong> ${chemistryCorrect}/40</p>
-          <p><a href="https://exam.medserbiaconsultings.gr/admin.html">Δείτε τα αποτελέσματα</a></p>`
-      });
-    } catch(e) { console.log('Email error:', e.message); }
-  }
-});
+// Free 15-question diagnostic test (public) + admin leads endpoints
+const auth = require('./auth')(app, db, { getClientIP });
+auth.adminRoutes(adminAuth);
+require('./diagnostic')(app, db, { getClientIP, adminAuth });
+require('./exam-routes')(app, db, { requireUser: auth.requireUser, getClientIP, adminAuth });
 
 // ============ ADMIN API ============
-
-// Verify study access code (general code only, not one-time)
-app.post('/api/verify-study-code', (req, res) => {
-  const { code } = req.body;
-  const ip = getClientIP(req);
-
-  // Block if there's an active exam from this IP
-  const activeExam = db.prepare('SELECT id FROM exam_sessions WHERE ip_address = ? AND status = ?').get(ip, 'in_progress');
-  if (activeExam) {
-    return res.json({ valid: false, blocked: true, reason: 'Έχετε ενεργό τεστ. Η μελέτη δεν είναι διαθέσιμη κατά τη διάρκεια του τεστ.' });
-  }
-
-  const setting = db.prepare('SELECT value FROM settings WHERE key = ?').get('access_code');
-  if (setting && setting.value === code) {
-    return res.json({ valid: true });
-  }
-  res.json({ valid: false });
-});
-
-// Check if study is accessible (no active exam) + verify study code
-app.post('/api/check-study-access', (req, res) => {
-  const { code } = req.body;
-  const ip = getClientIP(req);
-  const activeExam = db.prepare('SELECT id FROM exam_sessions WHERE ip_address = ? AND status = ?').get(ip, 'in_progress');
-  if (activeExam) {
-    return res.json({ blocked: true, reason: 'Έχετε ενεργό τεστ. Η μελέτη δεν είναι διαθέσιμη κατά τη διάρκεια του τεστ.' });
-  }
-  const studyCode = db.prepare("SELECT * FROM exam_codes WHERE code = ? AND used = 0 AND type = 'study'").get(code);
-  if (studyCode) {
-    db.prepare('UPDATE exam_codes SET used = 1, used_at = CURRENT_TIMESTAMP WHERE id = ?').run(studyCode.id);
-    return res.json({ blocked: false, codeId: studyCode.id });
-  }
-  res.json({ blocked: true, reason: 'Λάθος ή χρησιμοποιημένος κωδικός.' });
-});
-
-// Study mode - get all questions
-app.get('/api/study-questions', (req, res) => {
-  const ip = getClientIP(req);
-  const activeExam = db.prepare('SELECT id FROM exam_sessions WHERE ip_address = ? AND status = ?').get(ip, 'in_progress');
-  if (activeExam) {
-    return res.status(403).json({ error: 'Η μελέτη δεν είναι διαθέσιμη κατά τη διάρκεια του τεστ.' });
-  }
-  const questions = db.prepare('SELECT * FROM questions ORDER BY category, id').all();
-  const biologyCount = questions.filter(q => q.category === 'biology').length;
-  const chemistryCount = questions.filter(q => q.category === 'chemistry').length;
-  res.json({ questions, biologyCount, chemistryCount });
-});
-
-// Study mode - save answer
-app.post('/api/study-answer', (req, res) => {
-  const { fullName, email, questionId, selectedAnswer, isCorrect, category } = req.body;
-  db.prepare('INSERT INTO study_answers (full_name, email, question_id, selected_answer, is_correct, category) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(fullName, email || '', questionId, selectedAnswer, isCorrect ? 1 : 0, category);
-  res.json({ ok: true });
-});
 
 // Study mode - get stats for admin
 app.get('/api/admin/study-stats', adminAuth, (req, res) => {
@@ -293,8 +59,8 @@ app.get('/api/admin/study-stats', adminAuth, (req, res) => {
     GROUP BY full_name, email, category
     ORDER BY full_name, category
   `).all();
-  const totalBio = db.prepare("SELECT COUNT(*) as c FROM questions WHERE category = 'biology'").get().c;
-  const totalChem = db.prepare("SELECT COUNT(*) as c FROM questions WHERE category = 'chemistry'").get().c;
+  const totalBio = db.prepare("SELECT COUNT(*) as c FROM questions WHERE category = 'biology' AND active = 1").get().c;
+  const totalChem = db.prepare("SELECT COUNT(*) as c FROM questions WHERE category = 'chemistry' AND active = 1").get().c;
   res.json({ users, totalBio, totalChem });
 });
 
@@ -309,33 +75,12 @@ app.get('/api/admin/study-wrong/:name', adminAuth, (req, res) => {
   res.json(wrong);
 });
 
-// Admin - get exam codes
-app.get('/api/admin/codes', adminAuth, (req, res) => {
-  const codes = db.prepare('SELECT * FROM exam_codes ORDER BY used, id').all();
-  const available = codes.filter(c => !c.used).length;
-  const used = codes.filter(c => c.used).length;
-  res.json({ codes, available, used, total: codes.length });
-});
-
-// Admin - generate more codes
-app.post('/api/admin/codes/generate', adminAuth, (req, res) => {
-  const { count } = req.body;
-  const num = Math.min(parseInt(count) || 50, 500);
-  const insertCode = db.prepare('INSERT INTO exam_codes (code) VALUES (?)');
-  const crypto = require('crypto');
-  const gen = db.transaction(() => {
-    for (let i = 0; i < num; i++) {
-      const code = 'MED-' + crypto.randomBytes(3).toString('hex').toUpperCase();
-      insertCode.run(code);
-    }
-  });
-  gen();
-  res.json({ generated: num });
-});
-
 // Admin login
-app.post('/api/admin/login', (req, res) => {
-  const { username, password } = req.body;
+const adminLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts.' } });
+const DEFAULT_ADMIN_MSG = 'Change the default admin password first: set ADMIN_USER and ADMIN_PASS environment variables.';
+app.post('/api/admin/login', adminLoginLimiter, (req, res) => {
+  const { username, password } = req.body || {};
+  if (password === 'admin123' && !process.env.ALLOW_DEFAULT_ADMIN) return res.status(403).json({ error: DEFAULT_ADMIN_MSG });
   const admin = db.prepare('SELECT * FROM admin_users WHERE username = ? AND password = ?').get(username, password);
   if (admin) {
     res.json({ success: true, token: Buffer.from(`${username}:${password}`).toString('base64') });
@@ -351,6 +96,7 @@ function adminAuth(req, res, next) {
   try {
     const decoded = Buffer.from(auth.split(' ')[1], 'base64').toString();
     const [username, password] = decoded.split(':');
+    if (password === 'admin123' && !process.env.ALLOW_DEFAULT_ADMIN) return res.status(403).json({ error: DEFAULT_ADMIN_MSG });
     const admin = db.prepare('SELECT * FROM admin_users WHERE username = ? AND password = ?').get(username, password);
     if (!admin) return res.status(401).json({ error: 'Unauthorized' });
     next();
@@ -447,8 +193,7 @@ app.get('/api/admin/export-csv', adminAuth, async (req, res) => {
 
 // Update settings (admin)
 app.put('/api/admin/settings', adminAuth, (req, res) => {
-  const { accessCode, defaultTimeLimit } = req.body;
-  if (accessCode) db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(accessCode, 'access_code');
+  const { defaultTimeLimit } = req.body;
   if (defaultTimeLimit) db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(String(defaultTimeLimit), 'default_time_limit');
   res.json({ success: true });
 });
@@ -482,6 +227,9 @@ app.delete('/api/admin/sessions/:id', adminAuth, (req, res) => {
   res.json({ success: true });
 });
 
-app.listen(PORT, () => {
-  console.log(`Exam platform running on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Exam platform running on http://localhost:${PORT}`);
+  });
+}
+module.exports = app;
